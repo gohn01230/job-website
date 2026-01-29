@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="glass-box p-4">
+            <h3 class="mb-4 text-center">
+                <span class="lang-ar">نشر وظيفة جديدة</span><span class="lang-en">Post New Job</span>
+            </h3>
+            <form method="POST">
+                <div class="mb-3">
+                    <label><span class="lang-ar">عنوان الوظيفة</span><span class="lang-en">Job Title</span></label>
+                    <input type="text" name="title" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label><span class="lang-ar">اسم الشركة</span><span class="lang-en">Company Name</span></label>
+                    <input type="text" name="company" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label><span class="lang-ar">الموقع</span><span class="lang-en">Location</span></label>
+                    <input type="text" name="location" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label><span class="lang-ar">الوصف</span><span class="lang-en">Description</span></label>
+                    <textarea name="description" class="form-control" rows="5" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-gold w-100">
+                    <span class="lang-ar">نشر</span><span class="lang-en">Publish</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

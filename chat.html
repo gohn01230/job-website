@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="glass-box p-0" style="overflow: hidden; height: 75vh; display: flex; flex-direction: column;">
+            
+            <!-- Chat Header -->
+            <div class="p-3 border-bottom d-flex align-items-center" style="background: rgba(0,0,0,0.1);">
+                <div class="me-3">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: bold;">
+                        {{ other_user.username[0]|upper }}
+                    </div>
+                </div>
+                <div>
+                    <h5 class="mb-0 fw-bold">{{ other_user.username }}</h5>
+                    <small class="opacity-75"><i class="fas fa-circle text-success" style="font-size: 8px;"></i> <span class="lang-ar">متصل</span><span class="lang-en">Online</span></small>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chat-box" class="flex-grow-1 p-3" style="overflow-y: auto;">
+                {% for msg in messages %}
+                    <div class="d-flex mb-3 {{ 'justify-content-end' if msg.sender_id == current_user.id else 'justify-content-start' }}">
+                        <div class="p-2 px-3 rounded-3" 
+                             style="max-width: 75%; 
+                                    background: {{ 'var(--primary)' if msg.sender_id == current_user.id else 'var(--bg-card)' }}; 
+                                    color: {{ '#000' if msg.sender_id == current_user.id else 'var(--text-body)' }};
+                                    border: 1px solid var(--border-color);">
+                            <p class="mb-1">{{ msg.content }}</p>
+                            <small class="d-block text-end opacity-50" style="font-size: 0.7em;">{{ msg.timestamp.strftime('%H:%M') }}</small>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Input Area -->
+            <div class="p-3 border-top" style="background: rgba(0,0,0,0.1);">
+                <form id="chat-form" class="d-flex gap-2">
+                    <input type="text" id="message-input" class="form-control rounded-pill" placeholder="..." autocomplete="off">
+                    <button type="submit" class="btn btn-gold rounded-circle" style="width: 50px; height: 50px;"><i class="fas fa-paper-plane"></i></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const socket = io();
+    const receiverId = {{ other_user.id }};
+    const currentUserId = {{ current_user.id }};
+    const chatBox = document.getElementById('chat-box');
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    socket.on('connect', function() { socket.emit('join', {receiver_id: receiverId}); });
+
+    document.getElementById('chat-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const input = document.getElementById('message-input');
+        if (input.value.trim()) {
+            socket.emit('send_message', { message: input.value, receiver_id: receiverId });
+            input.value = '';
+        }
+    });
+
+    socket.on('receive_message', function(data) {
+        const isMe = data.sender_id === currentUserId;
+        const align = isMe ? 'justify-content-end' : 'justify-content-start';
+        const style = isMe ? 'background: var(--primary); color: #000;' : 'background: var(--bg-card); color: var(--text-body);';
+        const html = `
+            <div class="d-flex mb-3 ${align}">
+                <div class="p-2 px-3 rounded-3" style="max-width: 75%; ${style} border: 1px solid var(--border-color);">
+                    <p class="mb-1">${data.content}</p>
+                    <small class="d-block text-end opacity-50" style="font-size: 0.7em;">${data.timestamp}</small>
+                </div>
+            </div>`;
+        chatBox.insertAdjacentHTML('beforeend', html);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    });
+</script>
+{% endblock %}

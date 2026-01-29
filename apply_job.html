@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="glass-box p-4">
+            <h3 class="text-primary">{{ job.title }}</h3>
+            <h5 class="text-muted">{{ job.company }}</h5>
+            <hr>
+            <form method="POST">
+                <div class="mb-3">
+                    <label><span class="lang-ar">الاسم الكامل</span><span class="lang-en">Full Name</span></label>
+                    <input type="text" name="full_name" class="form-control" value="{{ current_user.username }}" required>
+                </div>
+                <div class="mb-3">
+                    <label><span class="lang-ar">لماذا أنت مناسب؟</span><span class="lang-en">Why are you suitable?</span></label>
+                    <textarea name="cover_letter" class="form-control" rows="5" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-success w-100">
+                    <span class="lang-ar">إرسال الطلب</span><span class="lang-en">Submit Application</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
